@@ -181,7 +181,23 @@ footer{max-width:1460px;margin:35px auto 0;padding:20px 35px;background:#202248;
     opacity: 1;
     visibility: visible;
 }
+.install-btn {
+    background: var(--lav2);
+    color: var(--navy);
+    border: none;
+    padding: 10px 16px;
+    border-radius: 25px;
+    font: 700 13px 'DM Sans', sans-serif;
+    cursor: pointer;
+}
 
+.install-btn:hover {
+    background: var(--lav);
+}
+
+.install-btn[hidden] {
+    display: none !important;
+}
 /* MOBILE ONLY */
 
 @media(max-width:600px) {
@@ -208,6 +224,9 @@ footer{max-width:1460px;margin:35px auto 0;padding:20px 35px;background:#202248;
     <a href="#faqs">FAQs</a>
     <a href="#contact">Contact Us</a>
     <button class="visitor-btn" id="visitorBtn" type="button">♙ Visitor</button>
+    <button class="install-btn" id="installBtn" hidden>
+    ↓ Install App
+</button>
 </nav>
 
 <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">
@@ -232,6 +251,9 @@ footer{max-width:1460px;margin:35px auto 0;padding:20px 35px;background:#202248;
         <a href="#faqs">? <span>FAQs</span></a>
         <button type="button" id="mobileVisitorBtn">♙ <span>Visitors</span></button>
         <a href="#contact">✉ <span>Contact Us</span></a>
+        <button type="button" id="mobileInstallBtn">
+    ↓ <span>Install App</span>
+</button>
     </div>
 </aside>
 
@@ -517,5 +539,40 @@ if ("serviceWorker" in navigator) {
             .catch(error => console.error("Service Worker failed:", error));
     });
 }
+</script>
+<script>
+let deferredPrompt;
+
+const installBtn = document.getElementById("installBtn");
+const mobileInstallBtn = document.getElementById("mobileInstallBtn");
+
+window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredPrompt = event;
+    installBtn.hidden = false;
+    mobileInstallBtn.hidden = false;
+});
+
+async function installRailQuota() {
+    if (!deferredPrompt) return;
+
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+
+    deferredPrompt = null;
+    installBtn.hidden = true;
+    mobileInstallBtn.hidden = true;
+}
+
+installBtn.addEventListener("click", installRailQuota);
+mobileInstallBtn.addEventListener("click", () => {
+    closeMobileMenu();
+    installRailQuota();
+});
+
+window.addEventListener("appinstalled", () => {
+    installBtn.hidden = true;
+    mobileInstallBtn.hidden = true;
+});
 </script>
 </body></html>
