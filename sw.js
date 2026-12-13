@@ -1,9 +1,11 @@
-const CACHE_NAME = "railquota-v2";
+const CACHE_NAME = "railquota-v3";
 
 const ASSETS_TO_CACHE = [
     "./",
     "./index.html",
     "./manifest.webmanifest",
+    "./train-banner.png",
+    "./railquota-logo.jpeg",
     "./icons/icon-192.png",
     "./icons/icon-512.png"
 ];
