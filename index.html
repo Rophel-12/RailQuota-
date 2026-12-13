@@ -3,20 +3,31 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#24264f">
 <title>RailQuota — Emergency Quota Finder</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<meta name="theme-color" content="#171b3e">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
 :root{--navy:#25264f;--navy2:#171936;--lav:#d9d2f5;--lav2:#eeeafb;--pink:#f3c9da;--ink:#29294e;--muted:#777895;--paper:#fbfaff;--line:#dedbed}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f6f4fb;color:var(--ink);font-family:'DM Sans',sans-serif}
 .hero{min-height:500px;position:relative;overflow:visible;color:white;padding:25px max(5.5vw,24px) 105px;background:linear-gradient(90deg,rgba(27,29,65,.94) 0%,rgba(42,43,85,.65) 45%,rgba(42,43,85,.10) 100%),url("train-banner.png") center 55%/cover no-repeat}
 .hero:before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,transparent 58%,rgba(29,30,68,.65)),repeating-linear-gradient(168deg,transparent 0 70px,rgba(255,255,255,.035) 71px 73px,transparent 74px 125px);pointer-events:none}
-.topbar{display:flex;align-items:center;justify-content:space-between;max-width:1400px;margin:auto;position:relative;z-index:2}.brand{display:flex;align-items:center;gap:13px;color:white;text-decoration:none;font:600 23px 'Playfair Display',serif;letter-spacing:3px}.brand svg{width:43px;height:43px}nav{display:flex;gap:20px;align-items:center}nav a{color:#f4f1ff;text-decoration:none;padding:10px 22px;border-radius:30px;font-weight:500}nav a.active,nav a:hover{background:rgba(235,224,255,.2);border:1px solid rgba(255,255,255,.55)}
+.topbar{display:flex;align-items:center;justify-content:space-between;max-width:1400px;margin:auto;position:relative;z-index:2}.brand{display:flex;align-items:center;gap:13px;color:white;text-decoration:none;font:600 23px 'Playfair Display',serif;letter-spacing:3px}.brand img{
+    width:43px;
+    height:43px;
+    object-fit:contain;
+}nav{display:flex;gap:20px;align-items:center}nav a{color:#f4f1ff;text-decoration:none;padding:10px 22px;border-radius:30px;font-weight:500}nav a.active,nav a:hover{background:rgba(235,224,255,.2);border:1px solid rgba(255,255,255,.55)}
 .visitor-btn{background:rgba(255,255,255,.12);color:white;border:1px solid rgba(255,255,255,.35);padding:9px 18px;border-radius:25px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:.25s ease}.visitor-btn:hover{background:white;color:#292b55;transform:translateY(-2px)}
 .hero-content{max-width:1400px;margin:30px auto 0;position:relative;z-index:5}h1{font:800 clamp(42px,5.2vw,68px)/1.02 'Playfair Display',serif;margin:0 0 17px;letter-spacing:.2px;max-width:660px}h1 span{color:#c8b9f4}.lead{font-size:20px;line-height:1.45;max-width:470px;margin:0 0 13px;color:#f2effb}.rule{width:55px;height:2px;background:#e7c7dc;margin:12px 0 18px}
 .search-wrap{display:flex;align-items:center;width:min(1065px,100%);min-height:68px;background:#fff;border:3px solid #e6e0f6;border-radius:50px;padding:5px 6px 5px 18px;box-shadow:0 12px 35px #11132c40;gap:0}.select-trigger{height:52px;min-width:205px;display:flex;align-items:center;gap:14px;padding:0 13px;border:0;background:transparent;color:var(--ink);font:700 16px 'DM Sans';cursor:pointer;white-space:nowrap}.select-trigger svg{width:27px;height:27px;flex:none}.select-trigger .chevron{width:12px;height:12px;margin-left:auto}.search-divider{width:1px;height:31px;background:#c9c2df;flex:none}.search-hash{font-size:32px;font-weight:700;margin:0 20px;color:var(--navy)}.search-wrap input{border:0;outline:0;min-width:80px;flex:1;padding:0 8px;font:500 17px 'DM Sans';color:var(--ink);background:transparent}.search-wrap input::placeholder{color:#9998ae}#searchButton{height:54px;padding:0 30px;border:0;border-radius:40px;background:var(--navy);color:white;font:600 17px 'DM Sans';cursor:pointer;display:flex;align-items:center;gap:10px;transition:.2s;white-space:nowrap}#searchButton:hover:not(:disabled){background:#454578;transform:translateY(-1px)}#searchButton:disabled,.search-wrap input:disabled{opacity:.55;cursor:not-allowed}.hint{margin:12px 0 0 4px;color:#f2edff;font-size:14px;display:flex;gap:8px;align-items:center}.hint b{display:inline-grid;place-items:center;background:#cbbef1;color:#29294e;border-radius:50%;width:20px;height:20px;font-size:12px}
 /* Dropdown lists (Zone / Division) */
 .dd{position:relative;display:flex}.dd-menu{position:absolute;top:calc(100% + 12px);left:0;min-width:250px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 34px rgba(32,30,75,.22);padding:8px;z-index:60;animation:ddIn .16s ease}.dd-option{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;border:0;background:transparent;border-radius:11px;padding:11px 14px;color:var(--ink);font:700 16px 'DM Sans',sans-serif;cursor:pointer;text-align:left;transition:.15s}.dd-option small{font:500 12px 'DM Sans',sans-serif;color:var(--muted)}.dd-option:hover,.dd-option:focus-visible{background:var(--lav2);outline:0}.dd-option.selected{background:var(--lav)}.select-trigger .chevron{transition:transform .2s}.select-trigger[aria-expanded="true"] .chevron{transform:rotate(180deg)}@keyframes ddIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 main{max-width:1460px;margin:-65px auto 0;padding:0 24px;position:relative;z-index:3}.results{background:rgba(255,255,255,.97);border:1px solid #fff;border-radius:34px;padding:23px;box-shadow:0 20px 55px rgba(32,30,75,.16);min-height:350px}.result-list{display:grid;gap:18px}.result-card{display:grid;grid-template-columns:minmax(270px,.85fr) minmax(0,1.75fr);gap:25px;padding-bottom:18px;border-bottom:1px solid #e5e0f0}.result-card:last-child{border-bottom:0;padding-bottom:0}.train-card{background:linear-gradient(145deg,#30325f,#1e2048);border-radius:25px;color:white;padding:28px 28px 22px;display:flex;flex-direction:column;justify-content:flex-start;position:relative;overflow:hidden;min-height:330px}.train-card:after{content:"";position:absolute;right:-55px;bottom:-82px;width:220px;height:180px;border:2px solid #a99bd7;border-radius:50%;box-shadow:0 0 0 13px #a99bd71c,0 0 0 28px #a99bd711;pointer-events:none}.train-top{text-align:center;margin-bottom:20px}.train-symbol{width:54px;height:54px;color:#cbbdf5;margin:0 auto 8px}.label{font-size:15px;color:#d9d5ee}.train-number{font-size:30px;font-weight:800;letter-spacing:5px;margin:12px 0 15px}.divider{height:1px;background:#aaa5d06e;margin:0 0 25px}.route{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}.route>div+div{border-left:1px solid #b8b1db77;padding-left:22px}.route-label{display:flex;align-items:center;gap:9px;color:#f4d1df;font-size:15px}.route-value{font-size:23px;font-weight:700;margin:8px 0 0 28px;letter-spacing:1px;overflow-wrap:anywhere}.meta{margin-top:auto;background:#ffffff12;border:1px solid #ffffff22;border-radius:30px;padding:13px 15px;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;color:#f0eefa}.meta div{display:flex;gap:8px;align-items:center}.meta div+div{border-left:1px solid #ffffff55;padding-left:12px}.meta strong{font-size:14px;color:white}.quota-panel{padding:22px 14px 5px;min-width:0}.section-title{display:flex;align-items:center;gap:14px;margin:2px 0 22px;font:700 24px 'Playfair Display',serif;white-space:normal}.section-title svg{width:38px;height:34px;color:var(--navy);flex:none}.section-title:after{content:"";height:2px;background:#b8addd;flex:1;margin-left:10px}.quota-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.quota-table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid #d9d5e8;border-radius:15px;overflow:hidden;box-shadow:0 3px 10px #2a285012;font-size:15px}.quota-table th{background:#e5e0f7;padding:14px 10px;font-weight:700;color:#29294e}.quota-table td{padding:10px;border-top:1px solid #dedbea;text-align:center;background:#fff}.quota-table td:first-child{width:48%}.badge{display:inline-block;min-width:67px;padding:6px 14px;border-radius:30px;background:#f5d3e1;color:#762d53;font-weight:700}.quota-table tr:nth-child(2n) .badge{background:#e4def9;color:#494078}.count{font-weight:800;font-size:17px}.available{color:#247b61}.none{color:#9b9bad}.total{margin-top:14px;border-radius:15px;background:#e4def8;padding:17px;text-align:center;font-size:20px;font-weight:800}.total span{color:#383665}.status{margin:0 0 15px;padding:13px 16px;border-radius:12px;background:#f4f1fc;color:#57547d;font-size:14px;display:none}.status.show{display:block}.status.error{background:#fff0f3;color:#9c3656}.empty-state{display:flex;align-items:center;justify-content:center;text-align:center;min-height:260px;color:#8886a1;flex-direction:column;gap:9px}.empty-state svg{width:48px;height:48px;color:#b8addd}.empty-state strong{font:700 20px 'Playfair Display';color:#49466f}.empty-state p{margin:0;font-size:14px}
-footer{max-width:1460px;margin:35px auto 0;padding:20px 35px;background:#202248;color:#f4f0ff;border-radius:50% 50% 0 0/18% 18% 0 0;display:flex;justify-content:space-between;align-items:center;gap:15px}.foot-brand{display:flex;align-items:center;gap:10px;font:700 18px 'Playfair Display';border-right:1px solid #ffffff44;padding-right:25px}.foot-brand svg{width:34px}.foot-note{color:#aaa8c8;font-size:13px}.about{max-width:1460px;margin:22px auto;padding:0 25px;color:#77758f;font-size:12px;text-align:center}
+footer{max-width:1460px;margin:35px auto 0;padding:20px 35px;background:#202248;color:#f4f0ff;border-radius:50% 50% 0 0/18% 18% 0 0;display:flex;justify-content:space-between;align-items:center;gap:15px}.foot-brand{display:flex;align-items:center;gap:10px;font:700 18px 'Playfair Display';border-right:1px solid #ffffff44;padding-right:25px}.foot-brand img{
+    width:34px;
+    height:34px;
+    object-fit:contain;
+}.foot-note{color:#aaa8c8;font-size:13px}.about{max-width:1460px;margin:22px auto;padding:0 25px;color:#77758f;font-size:12px;text-align:center}
 /* FAQs */
 .faq{max-width:1460px;margin:22px auto;padding:0 25px}.faq h2{font:700 22px 'Playfair Display',serif;color:#292653;text-align:center;margin:0 0 14px}.faq-list{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1100px;margin:0 auto}.faq-item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 3px 10px #2a285012}.faq-item h3{margin:0 0 6px;font:700 15px 'DM Sans',sans-serif;color:var(--navy)}.faq-item p{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
 /* Important Disclaimer */
@@ -27,15 +38,204 @@ footer{max-width:1460px;margin:35px auto 0;padding:20px 35px;background:#202248;
 @media(max-width:600px){.hero{padding:18px 20px 95px;min-height:470px}.brand{font-size:19px;letter-spacing:2px}.brand svg{width:34px;height:34px}nav{gap:2px}nav a{font-size:12px;padding:8px 9px}.visitor-btn{padding:8px 10px;font-size:11px}.hero-content{margin-top:35px}h1{font-size:43px;margin-bottom:15px}.lead{font-size:16px;max-width:320px}.search-wrap{gap:0;border-radius:22px}.dd{flex:1 1 42%}.dd-right .dd-menu{left:auto;right:0}.dd-menu{min-width:225px}.select-trigger{height:43px;font-size:12px;gap:7px}.select-trigger svg{width:22px;height:22px}.search-divider{height:25px}.search-hash{font-size:25px;margin:0 7px}.search-wrap input{font-size:14px;padding:0 5px;flex:1 1 45%;height:43px}#searchButton{height:43px;padding:0 14px;font-size:13px}.hint{font-size:11px}main{margin-top:-55px;padding:0 12px}.results{padding:12px;border-radius:25px}.result-card{gap:10px}.train-card{padding:21px 20px;min-height:280px;border-radius:20px}.train-number{font-size:25px}.route-value{font-size:21px}.meta{font-size:11px;padding:11px 9px}.meta strong{font-size:12px}.quota-panel{padding:17px 1px 5px}.section-title{font-size:19px;gap:8px;margin-bottom:14px}.section-title svg{width:29px}.section-title:after{margin-left:0}.quota-grid{gap:7px}.quota-table{font-size:12px}.quota-table th{padding:11px 4px;font-size:11px}.quota-table td{padding:9px 3px}.badge{min-width:48px;padding:5px 8px;font-size:11px}.count{font-size:14px}.total{font-size:16px;padding:14px 8px}footer{margin-top:24px;padding:18px 22px;border-radius:35% 35% 0 0/12% 12% 0 0}.foot-brand{font-size:15px;padding-right:12px}.foot-note{font-size:10px}}
 @media(max-width:370px){nav a{padding:7px 6px;font-size:10px}.quota-grid{grid-template-columns:1fr}.quota-table th{font-size:13px}.quota-table td{padding:8px}.section-title:after{display:none}.search-hash{display:none}.search-wrap input{flex-basis:55%}}
 [hidden]{display:none!important}
+/* CONTACT US SECTION */
+.contact {
+    max-width: 900px;
+    width: calc(100% - 32px);
+    margin: 22px auto 35px;
+    padding: 30px 20px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 3px 12px #2a285012;
+}
+
+.contact h2 {
+    margin: 0 0 10px;
+    font: 700 25px 'Playfair Display', serif;
+    color: var(--navy);
+}
+
+.contact p {
+    margin: 0 0 18px;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.contact a {
+    display: inline-block;
+    color: var(--navy);
+    font-weight: 700;
+    text-decoration: none;
+    padding: 11px 22px;
+    background: var(--lav2);
+    border-radius: 25px;
+    transition: 0.2s;
+}
+
+.contact a:hover {
+    background: var(--lav);
+}
+/* MOBILE SIDEBAR MENU */
+
+.menu-toggle {
+    display: none;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 10px;
+    padding: 9px;
+    width: 43px;
+    height: 40px;
+    cursor: pointer;
+}
+
+.menu-toggle span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: white;
+    margin: 5px auto;
+    border-radius: 5px;
+}
+
+.mobile-sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: min(290px, 82vw);
+    height: 100dvh;
+    background: #202248;
+    z-index: 10001;
+    padding: 25px 22px;
+    transform: translateX(100%);
+    transition: transform .3s ease;
+    box-shadow: -10px 0 35px rgba(0,0,0,.25);
+}
+
+.mobile-sidebar.open {
+    transform: translateX(0);
+}
+
+.sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #ffffff35;
+}
+
+.sidebar-header button {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 30px;
+    cursor: pointer;
+}
+
+.sidebar-links {
+    display: flex;
+    flex-direction: column;
+    margin-top: 25px;
+    gap: 9px;
+}
+
+.sidebar-links a,
+.sidebar-links button {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: #f4f1ff;
+    text-decoration: none;
+    font: 500 15px 'DM Sans', sans-serif;
+    cursor: pointer;
+    text-align: left;
+}
+
+.sidebar-links a:hover,
+.sidebar-links button:hover {
+    background: rgba(255,255,255,.13);
+}
+
+.menu-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,30,.5);
+    z-index: 10000;
+    opacity: 0;
+    visibility: hidden;
+    transition: .3s;
+}
+
+.menu-backdrop.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* MOBILE ONLY */
+
+@media(max-width:600px) {
+    .desktop-nav {
+        display: none;
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+}
 </style>
 </head>
 <body>
 <header class="hero" id="home">
   <div class="topbar">
-    <a class="brand" href="#home" aria-label="RailQuota home"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M13 31V13c0-4 3-7 7-7h8c4 0 7 3 7 7v18c0 3-3 5-6 5H19c-3 0-6-2-6-5Z" stroke="currentColor" stroke-width="3"/><path d="M15 17h18M17 27h14M17 37l-5 5m19-5 5 5M18 12h12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="19" cy="32" r="2" fill="currentColor"/><circle cx="29" cy="32" r="2" fill="currentColor"/><path d="M9 44h30" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>RailQuota</a>
-    <nav><a class="active" href="#home">Home</a><a href="#about">About</a><a href="#faqs">FAQs</a><button class="visitor-btn" id="visitorBtn" type="button">♙ Visitor</button></nav>
+    <a class="brand" href="#home" aria-label="RailQuota home">
+    <img src="railquota-logo.jpeg" alt="RailQuota logo">
+    RailQuota
+</a>
+    <nav class="desktop-nav">
+    <a class="active" href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#faqs">FAQs</a>
+    <a href="#contact">Contact Us</a>
+    <button class="visitor-btn" id="visitorBtn" type="button">♙ Visitor</button>
+</nav>
+
+<button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">
+    <span></span>
+    <span></span>
+    <span></span>
+</button>
   </div>
-  <div class="hero-content">
+  </div>
+
+<div class="menu-backdrop" id="menuBackdrop"></div>
+
+<aside class="mobile-sidebar" id="mobileSidebar">
+    <div class="sidebar-header">
+        <span>MENU</span>
+        <button id="menuClose" aria-label="Close menu">&times;</button>
+    </div>
+
+    <div class="sidebar-links">
+        <a href="#home">⌂ <span>Home</span></a>
+        <a href="#about">ℹ <span>About Us</span></a>
+        <a href="#faqs">? <span>FAQs</span></a>
+        <button type="button" id="mobileVisitorBtn">♙ <span>Visitors</span></button>
+        <a href="#contact">✉ <span>Contact Us</span></a>
+    </div>
+</aside>
+
+<div class="hero-content">
     <h1>Emergency Quota<br><span>Finder</span></h1>
     <p class="lead">Find emergency quota availability across<br>railway divisions.</p><div class="rule"></div>
     <form class="search-wrap" id="searchForm">
@@ -62,7 +262,10 @@ footer{max-width:1460px;margin:35px auto 0;padding:20px 35px;background:#202248;
   </div>
 </header>
 <main><section class="results" aria-label="Train and emergency quota results"><div id="status" class="status" role="status" aria-live="polite"></div><div id="empty" class="empty-state"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="32" height="32" rx="8"/><circle cx="21" cy="21" r="7"/><path d="m26 26 7 7M15 36h18"/></svg><strong>Your train details will appear here</strong><p>Enter a train number above to check its emergency quota.</p></div><div id="resultList" class="result-list" hidden></div></section></main>
-<footer><div class="foot-brand"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><rect x="11" y="6" width="26" height="32" rx="7"/><path d="M14 17h20M15 29h18M17 38l-5 6m19-6 5 6M19 11h10"/></svg>RailQuota</div><div class="foot-note">Your Railway Information Companion</div></footer>
+<footer><div class="foot-brand">
+    <img src="railquota-logo.jpeg" alt="RailQuota logo">
+    RailQuota
+</div></footer>
 <section class="about" id="about">RailQuota provides emergency quota reference information from the supplied railway division documents. Figures are document-based, not live booking availability.</section>
 <section class="faq" id="faqs">
   <h2>FAQs</h2>
@@ -73,7 +276,14 @@ footer{max-width:1460px;margin:35px auto 0;padding:20px 35px;background:#202248;
   </div>
 </section>
 <section class="disclaimer" id="disclaimer"><h2>Important Disclaimer</h2><p>Please verify all train and quota details with the railway before making any travel decisions. This information is compiled from supplied documents and may contain mistakes or omissions.</p></section>
+<section class="contact" id="contact">
+    <h2>Contact Us</h2>
+    <p>Have a question, suggestion, or feedback? We'd love to hear from you.</p>
 
+    <a href="mailto:aar.eqfinder@gmail.com">
+        ✉ aar.eqfinder@gmail.com
+    </a>
+</section>
 <div class="visitor-overlay" id="visitorOverlay" hidden><div class="visitor-window" role="dialog" aria-modal="true" aria-labelledby="visitorTitle"><div class="visitor-heading"><h2 id="visitorTitle">Website Visitors</h2><button class="visitor-close" id="visitorClose" type="button" aria-label="Close">&times;</button></div><div class="visitor-stat"><p>Total Visitors</p><strong id="totalVisitors">Loading...</strong></div><div class="visitor-stat"><p>Unique Visits</p><strong id="uniqueVisits">Loading...</strong></div><div class="visitor-stat"><p>Total Visits</p><strong id="totalVisits">Loading...</strong></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -263,6 +473,49 @@ function getVisitorId(){let id=localStorage.getItem('railquota_visitor_id');if(!
 const visitorId=getVisitorId();let visitorStats=null;
 function updateVisitorDisplay(){document.getElementById('totalVisitors').textContent=visitorStats?Number(visitorStats.total_visitors).toLocaleString():'Unavailable';document.getElementById('uniqueVisits').textContent=visitorStats?Number(visitorStats.unique_visits).toLocaleString():'Unavailable';document.getElementById('totalVisits').textContent=visitorStats?Number(visitorStats.total_visits).toLocaleString():'Unavailable';}
 async function recordVisit(){try{const {data,error}=await supabaseClient.rpc('register_railquota_visit',{p_visitor_id:visitorId});if(error)throw error;visitorStats=data;updateVisitorDisplay();}catch(error){console.error('Visitor counter error:',error);visitorStats=null;updateVisitorDisplay();}}
-visitorBtn.addEventListener('click',()=>{updateVisitorDisplay();visitorOverlay.hidden=false;});visitorClose.addEventListener('click',()=>{visitorOverlay.hidden=true;});visitorOverlay.addEventListener('click',e=>{if(e.target===visitorOverlay)visitorOverlay.hidden=true;});recordVisit();updateControls();
+visitorBtn.addEventListener('click',()=>{updateVisitorDisplay();visitorOverlay.hidden=false;});visitorClose.addEventListener('click',()=>{visitorOverlay.hidden=true;});visitorOverlay.addEventListener('click',e=>{if(e.target===visitorOverlay)visitorOverlay.hidden=true;});recordVisit();updateControls();// Mobile sidebar menu
+
+const menuToggle = document.getElementById('menuToggle');
+const mobileSidebar = document.getElementById('mobileSidebar');
+const menuBackdrop = document.getElementById('menuBackdrop');
+const menuClose = document.getElementById('menuClose');
+const mobileVisitorBtn = document.getElementById('mobileVisitorBtn');
+
+function openMobileMenu() {
+    mobileSidebar.classList.add('open');
+    menuBackdrop.classList.add('show');
+    menuToggle.setAttribute('aria-expanded', 'true');
+}
+
+function closeMobileMenu() {
+    mobileSidebar.classList.remove('open');
+    menuBackdrop.classList.remove('show');
+    menuToggle.setAttribute('aria-expanded', 'false');
+}
+
+menuToggle.addEventListener('click', openMobileMenu);
+
+menuClose.addEventListener('click', closeMobileMenu);
+
+menuBackdrop.addEventListener('click', closeMobileMenu);
+
+mobileSidebar.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', closeMobileMenu);
+});
+
+mobileVisitorBtn.addEventListener('click', () => {
+    closeMobileMenu();
+    updateVisitorDisplay();
+    visitorOverlay.hidden = false;
+});
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+            .then(() => console.log("RailQuota Service Worker registered!"))
+            .catch(error => console.error("Service Worker failed:", error));
+    });
+}
 </script>
 </body></html>
