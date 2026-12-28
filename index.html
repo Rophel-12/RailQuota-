@@ -633,7 +633,7 @@ async function searchTrain(value){
       if(!matches.length){showMessage('Sorry, no data is available at this moment for this division.',true);return;}
       resultList.innerHTML=matches.map((record,index)=>recordMarkup(record,index)).join('');
       empty.hidden=true;resultList.hidden=false;
-      showMessage('Showing existing reference data. Upload and publish a new dataset in Admin to replace it automatically.');
+      
     }
   }catch(error){
     console.error('RailQuota Supabase search error:',error);
