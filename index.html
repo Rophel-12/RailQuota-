@@ -613,10 +613,22 @@ async function fetchDivisionRecords(zone, division){
 
 function bhopalRecordMarkup(t){
   const quotaEntries=Object.entries(t.quota||{});
-  const quotaMarkup='<div class="quota-grid"><table class="quota-table"><thead><tr><th>Coach / Class</th><th>Quota</th></tr></thead><tbody>'+
-    quotaEntries.map(([name,value])=>'<tr><td><span class="badge">'+escapeHTML(name)+'</span></td><td class="count '+(/^\d+$/.test(String(value))&&Number(value)>0?'available':'none')+'">'+escapeHTML(value||'—')+'</td></tr>').join('')+
-    '</tbody></table></div>';
-  return '<article class="result-card"><aside class="train-card"><div class="train-top">'+iconTrain()+'<div class="label">Train Number</div><div class="train-number">'+escapeHTML(t.number)+'</div></div><div class="divider"></div><div class="route"><div><div class="route-label">● Division</div>'+stationMarkup('Bhopal')+'</div><div><div class="route-label">● Train Name</div>'+stationMarkup(t.trainName)+'</div></div><div class="meta"><div>◷ <span>Departure time:<br><strong>'+escapeHTML(t.time)+'</strong></span></div><div>▦ <span>Train days:<br><strong>'+escapeHTML(t.freq)+'</strong></span></div></div></aside><section class="quota-panel"><h2 class="section-title"><svg viewBox="0 0 40 36" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M5 7h30v7H5zM5 22h30v7H5zM9 14v8m22-8v8M13 7V4m14 3V4M13 29v3m14-3v3"/></svg>Emergency Quota Availability</h2>'+quotaMarkup+'</section></article>';
+  const total=quotaEntries.reduce((sum,[,value])=>{
+    const number=String(value??'').trim();
+    return sum + (/^\d+$/.test(number) ? Number(number) : 0);
+  },0);
+  const quotaMarkup='<div class="quota-grid">'+
+    [quotaEntries.slice(0,4),quotaEntries.slice(4)].map(items=>
+      '<table class="quota-table"><thead><tr><th>Coach / Class</th><th>Available Berths</th></tr></thead><tbody>'+
+      items.map(([name,value])=>{
+        const shown=String(value??'').trim()||'–';
+        const available=/^\d+$/.test(shown)&&Number(shown)>0;
+        return '<tr><td><span class="badge">'+escapeHTML(name)+'</span></td><td class="count '+(available?'available':'none')+'">'+escapeHTML(shown)+'</td></tr>';
+      }).join('')+
+      '</tbody></table>'
+    ).join('')+
+    '</div>';
+  return '<article class="result-card"><aside class="train-card"><div class="train-top">'+iconTrain()+'<div class="label">Train Number</div><div class="train-number">'+escapeHTML(t.number)+'</div></div><div class="divider"></div><div class="route"><div><div class="route-label">● Division</div>'+stationMarkup('Bhopal')+'</div><div><div class="route-label">● Train Name</div>'+stationMarkup(t.trainName)+'</div></div><div class="meta"><div>◷ <span>Departs at:<br><strong>'+escapeHTML(t.time)+'</strong></span></div><div>▦ <span>Freq:<br><strong>'+escapeHTML(t.freq)+'</strong></span></div></div></aside><section class="quota-panel"><h2 class="section-title"><svg viewBox="0 0 40 36" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M5 7h30v7H5zM5 22h30v7H5zM9 14v8m22-8v8M13 7V4m14 3V4M13 29v3m14-3v3"/></svg>Emergency Quota Availability</h2>'+quotaMarkup+'<div class="total">Total Available Berths: <span>'+total+'</span></div></section></article>';
 }
 
 async function searchTrain(value){
