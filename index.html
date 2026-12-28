@@ -624,8 +624,12 @@ async function searchTrain(value){
       if(!matches.length){showMessage('No record found for train '+number+' in '+selectedDivision+' Division. Please check the number and try again.',true);return;}
       const rendered=matches.map(dynamicRecordMarkup).join('');
       if(!rendered) throw new Error('No result markup was generated.');
-      resultList.innerHTML=rendered;empty.hidden=true;resultList.hidden=false;
-      showMessage(matches.length+' matching record'+(matches.length===1?'':'s')+' found in the latest published dataset.');
+      resultList.innerHTML=rendered;
+empty.hidden=true;
+resultList.hidden=false;
+
+statusBox.textContent='';
+statusBox.className='status';
     }else{
       // Keep existing built-in NCR reference data available until that division is uploaded to Admin.
       const legacy=selectedZone==='NCR'?(selectedDivision==='Jhansi'?trains:(selectedDivision==='Agra'?agraData:(selectedDivision==='Prayagraj'?prayagrajData:[]))):[];
