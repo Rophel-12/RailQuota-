@@ -276,19 +276,15 @@ footer{max-width:1460px;margin:35px auto 0;padding:20px 35px;background:#202248;
         <button class="select-trigger" type="button" id="zoneTrigger" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 25V12l10-7 10 7v13M3 27h26M11 25v-8h10v8M12 12h8"/></svg><span id="zoneLabel">Select Zone</span><svg class="chevron" viewBox="0 0 12 8" fill="none"><path d="m1 1 5 5 5-5" stroke="currentColor" stroke-width="2"/></svg></button>
         <div class="dd-menu" id="zoneMenu" role="listbox" aria-label="Select Zone" hidden>
           <button type="button" class="dd-option" role="option" aria-selected="false" data-value="NCR">NCR<small>North Central Railway</small></button>
-          <button type="button" class="dd-option" role="option" aria-selected="false" data-value="WCR">WCR<small>West Central Railway</small></button>
         </div>
       </div>
       <span class="search-divider"></span>
       <div class="dd dd-right" id="divisionDD">
         <button class="select-trigger" type="button" id="divisionTrigger" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 27h24M7 27V11h18v16M4 11h24L16 4 4 11ZM11 15v8m5-8v8m5-8v8"/></svg><span id="divisionLabel">Select Division</span><svg class="chevron" viewBox="0 0 12 8" fill="none"><path d="m1 1 5 5 5-5" stroke="currentColor" stroke-width="2"/></svg></button>
         <div class="dd-menu" id="divisionMenu" role="listbox" aria-label="Select Division" hidden>
-          <button type="button" class="dd-option" role="option" aria-selected="false" data-value="Jhansi" data-zone="NCR">Jhansi<small>Jhansi Division</small></button>
-          <button type="button" class="dd-option" role="option" aria-selected="false" data-value="Agra" data-zone="NCR">Agra<small>Agra Division</small></button>
-          <button type="button" class="dd-option" role="option" aria-selected="false" data-value="Prayagraj" data-zone="NCR">Prayagraj<small>Prayagraj Division</small></button>
-          <button type="button" class="dd-option" role="option" aria-selected="false" data-value="Jabalpur" data-zone="WCR">Jabalpur<small>Jabalpur Division</small></button>
-          <button type="button" class="dd-option" role="option" aria-selected="false" data-value="Bhopal" data-zone="WCR">Bhopal<small>Bhopal Division</small></button>
-          <button type="button" class="dd-option" role="option" aria-selected="false" data-value="Kota" data-zone="WCR">Kota<small>Kota Division</small></button>
+          <button type="button" class="dd-option" role="option" aria-selected="false" data-value="Jhansi">Jhansi<small>Jhansi Division</small></button>
+          <button type="button" class="dd-option" role="option" aria-selected="false" data-value="Agra">Agra<small>Agra Division</small></button>
+          <button type="button" class="dd-option" role="option" aria-selected="false" data-value="Prayagraj">Prayagraj<small>Prayagraj Division</small></button>
         </div>
       </div>
       <span class="search-divider"></span><span class="search-hash">#</span>
@@ -544,107 +540,16 @@ function toggleMenu(trigger,menu){const willOpen=menu.hidden;closeMenus();if(wil
 function markSelected(menu,value){menu.querySelectorAll('.dd-option').forEach(o=>{const on=o.dataset.value===value;o.classList.toggle('selected',on);o.setAttribute('aria-selected',on?'true':'false');});}
 zoneTrigger.addEventListener('click',()=>toggleMenu(zoneTrigger,zoneMenu));
 divisionTrigger.addEventListener('click',()=>toggleMenu(divisionTrigger,divisionMenu));
-function filterDivisionOptions(){
-  divisionMenu.querySelectorAll('.dd-option').forEach(option=>{
-    option.hidden = !!selectedZone && option.dataset.zone !== selectedZone;
-  });
-}
-zoneMenu.addEventListener('click',e=>{const opt=e.target.closest('.dd-option');if(!opt)return;const value=opt.dataset.value;if(value!==selectedZone){selectedZone=value;zoneLabel.textContent=value;selectedDivision='';divisionLabel.textContent='Select Division';markSelected(divisionMenu,'');lastSearched='';clearResults();}filterDivisionOptions();markSelected(zoneMenu,value);closeMenus();updateControls();});
-divisionMenu.addEventListener('click',e=>{const opt=e.target.closest('.dd-option');if(!opt||opt.hidden)return;const value=opt.dataset.value;selectedDivision=value;divisionLabel.textContent=value;lastSearched='';clearResults();markSelected(divisionMenu,value);closeMenus();updateControls();});
-filterDivisionOptions();
+zoneMenu.addEventListener('click',e=>{const opt=e.target.closest('.dd-option');if(!opt)return;const value=opt.dataset.value;if(value!==selectedZone){selectedZone=value;zoneLabel.textContent=value;if(selectedDivision){selectedDivision='';divisionLabel.textContent='Select Division';markSelected(divisionMenu,'');}lastSearched='';clearResults();}markSelected(zoneMenu,value);closeMenus();updateControls();});
+divisionMenu.addEventListener('click',e=>{const opt=e.target.closest('.dd-option');if(!opt)return;const value=opt.dataset.value;selectedDivision=value;divisionLabel.textContent=value;lastSearched='';clearResults();markSelected(divisionMenu,value);closeMenus();updateControls();});
 document.addEventListener('click',e=>{if(!e.target.closest('.dd'))closeMenus();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenus();visitorOverlay.hidden=true;}});
 const statusBox=document.getElementById('status'),empty=document.getElementById('empty'),resultList=document.getElementById('resultList');
 function showMessage(message,error=false){statusBox.textContent=message;statusBox.className='status show'+(error?' error':'');}
 function clearResults(){resultList.innerHTML='';resultList.hidden=true;empty.hidden=false;statusBox.textContent='';statusBox.className='status';}
 function searchNumbers(value){const parts=value.split('/');const values=[...parts];if(parts.length===2&&parts[1].length===2&&parts[0].length>2)values.push(parts[0].slice(0,-2)+parts[1]);return values;}
-function escapeHTML(value){
-  return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-}
-function normalizeTrainNumber(value){return String(value ?? '').replace(/\s+/g,'').toUpperCase();}
-function trainNumberMatches(stored, entered){
-  const full=normalizeTrainNumber(stored);
-  const query=normalizeTrainNumber(entered);
-  const parts=full.split('/').filter(Boolean);
-  if(parts.includes(query)) return true;
-  // Some source files write paired numbers as 13238/40. Match the expanded second number too.
-  if(parts.length>1){
-    const first=parts[0];
-    const last=parts[parts.length-1];
-    if(/^\d{1,3}$/.test(last) && first.length>last.length && first.slice(0,-last.length)+last===query) return true;
-  }
-  return false;
-}
-function dynamicRecordMarkup(t){
-  const train=escapeHTML(t.train_number);
-  const station=escapeHTML(t.station_name || '—');
-  const destination=escapeHTML(t.destination || '—');
-  const time=t.arrival_time ? 'Arrival time' : (t.departure_time ? 'Departure time' : 'Time');
-  const timeValue=escapeHTML(t.arrival_time || t.departure_time || '—');
-  const frequency=escapeHTML(t.frequency || '—');
-  const quotaObject=(t.coach_quotas && typeof t.coach_quotas==='object')?t.coach_quotas:{};
-  const quotaEntries=Object.entries(quotaObject);
-  const quotaMarkup=quotaEntries.length
-    ? '<div class="quota-grid">'+quotaEntries.reduce((html,item,index)=>{
-        if(index%4===0) html+='<table class="quota-table"><thead><tr><th>Coach / Class</th><th>Quota</th></tr></thead><tbody>';
-        html+='<tr><td><span class="badge">'+escapeHTML(item[0])+'</span></td><td class="count">'+escapeHTML(item[1])+'</td></tr>';
-        if(index%4===3 || index===quotaEntries.length-1) html+='</tbody></table>';
-        return html;
-      },'')+'</div>'
-    : '<p>No coach quota columns were supplied in this record.</p>';
-  return '<article class="result-card"><aside class="train-card"><div class="train-top">'+iconTrain()+'<div class="label">Train Number</div><div class="train-number">'+train+'</div></div><div class="divider"></div><div class="route"><div><div class="route-label">● Quota Station</div><div class="route-value">'+station+'</div></div><div><div class="route-label">● Destination</div><div class="route-value">'+destination+'</div></div></div><div class="meta"><div>◷ <span>'+time+':<br><strong>'+timeValue+'</strong></span></div><div>▦ <span>Frequency:<br><strong>'+frequency+'</strong></span></div></div></aside><section class="quota-panel"><h2 class="section-title">Emergency Quota Availability</h2><div class="status show">'+escapeHTML(t.division)+' Division · '+escapeHTML(t.source_sheet || '')+(t.source_row?' · Source row '+escapeHTML(t.source_row):'')+'</div>'+quotaMarkup+'</section></article>';
-}
-async function fetchDivisionRecords(zone, division){
-  const all=[];
-  const pageSize=1000;
-  for(let from=0; ; from+=pageSize){
-    const {data,error}=await supabaseClient
-      .from('railquota_trains')
-      .select('id,zone,division,train_number,origin,destination,station_code,station_name,arrival_time,departure_time,frequency,coach_quotas,source_sheet,source_row')
-      .eq('zone',zone)
-      .eq('division',division)
-      .range(from,from+pageSize-1);
-    if(error) throw error;
-    all.push(...(data||[]));
-    if(!data || data.length<pageSize) break;
-  }
-  return all;
-}
-async function searchTrain(value){
-  const number=value.trim();
-  clearResults();lastSearched=number;
-  if(!selectedZone||!selectedDivision){showMessage('Please select a Zone and Division first.',true);return;}
-  if(!/^\d{4,6}$/.test(number)){showMessage('Please enter a valid train number (4 to 6 digits).',true);return;}
-  searchButton.disabled=true;
-  showMessage('Searching published '+selectedDivision+' Division records...');
-  try{
-    const records=await fetchDivisionRecords(selectedZone,selectedDivision);
-    if(records.length){
-      const matches=records.filter(record=>trainNumberMatches(record.train_number,number));
-      if(!matches.length){showMessage('No record found for train '+number+' in '+selectedDivision+' Division. Please check the number and try again.',true);return;}
-      const rendered=matches.map(dynamicRecordMarkup).join('');
-      if(!rendered) throw new Error('No result markup was generated.');
-      resultList.innerHTML=rendered;
-empty.hidden=true;
-resultList.hidden=false;
-
-statusBox.textContent='';
-statusBox.className='status';
-    }else{
-      // Keep existing built-in NCR reference data available until that division is uploaded to Admin.
-      const legacy=selectedZone==='NCR'?(selectedDivision==='Jhansi'?trains:(selectedDivision==='Agra'?agraData:(selectedDivision==='Prayagraj'?prayagrajData:[]))):[];
-      const matches=legacy.filter(record=>searchNumbers(String(record.number||'')).includes(number));
-      if(!matches.length){showMessage('Sorry, no data is available at this moment for this division.',true);return;}
-      resultList.innerHTML=matches.map((record,index)=>recordMarkup(record,index)).join('');
-      empty.hidden=true;resultList.hidden=false;
-      
-    }
-  }catch(error){
-    console.error('RailQuota Supabase search error:',error);
-    showMessage('Could not load published records. Please refresh and try again. '+(error.message||''),true);
-  }finally{searchButton.disabled=false;}
-}
-document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();if(!searchButton.disabled)searchTrain(trainInput.value);});trainInput.addEventListener('input',()=>{trainInput.value=trainInput.value.replace(/\D/g,'').slice(0,6);if(trainInput.value!==lastSearched){lastSearched='';clearResults();}});
+function searchTrain(value){const number=value.trim();clearResults();lastSearched=number;if(!selectedZone||!selectedDivision){showMessage('Please select a Zone and Division first.',true);return;}if(!/^\d{5}$/.test(number)){showMessage(INVALID_MSG,true);return;}let source=selectedDivision==='Jhansi'?trains:(selectedDivision==='Agra'?agraData:prayagrajData);let matches=source.filter(t=>searchNumbers(t.number).includes(number));if(!matches.length){showMessage('No record found for train '+number+' in '+selectedDivision+' Division. Please check the number and try again.',true);return;}if(selectedDivision==='Prayagraj'){const grouped=new Map();matches.forEach(t=>{const key=[t.number,t.route,t.chartingTime,t.time,JSON.stringify(t.classes)].join('|');if(grouped.has(key)){const existing=grouped.get(key);existing.sourcePages=[...(existing.sourcePages||[existing.page]),t.page];}else grouped.set(key,{...t,sourcePages:[t.page]});});matches=[...grouped.values()];}try{const rendered=matches.map((record,index)=>recordMarkup(record,index)).join('');if(!rendered)throw new Error('No result markup was generated.');resultList.innerHTML=rendered;empty.hidden=true;resultList.hidden=false;if(matches.length>1)showMessage(matches.length+' separate records found for train '+number+'. Each record is shown separately.');}catch(error){console.error('RailQuota result rendering error:',error);clearResults();showMessage('We found the train record, but could not display it. Please refresh the page and try again.',true);}}
+document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();if(!searchButton.disabled)searchTrain(trainInput.value);});trainInput.addEventListener('input',()=>{trainInput.value=trainInput.value.replace(/\D/g,'');if(trainInput.value!==lastSearched){lastSearched='';clearResults();}});
 // Existing RailQuota visitor counter — retained.
 const visitorBtn=document.getElementById('visitorBtn'),visitorOverlay=document.getElementById('visitorOverlay'),visitorClose=document.getElementById('visitorClose');
 function getVisitorId(){let id=localStorage.getItem('railquota_visitor_id');if(!id){id=crypto.randomUUID();localStorage.setItem('railquota_visitor_id',id);}return id;}
