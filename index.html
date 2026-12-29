@@ -33,7 +33,7 @@ footer{max-width:1460px;margin:35px auto 0;padding:20px 35px;background:#202248;
 /* Important Disclaimer */
 .disclaimer{max-width:900px;width:calc(100% - 32px);margin:22px auto 32px;padding:18px 24px;background:var(--lav2);border:1px solid var(--line);border-radius:16px;text-align:center}.disclaimer h2{margin:0 0 8px;font:700 17px 'DM Sans',sans-serif;color:var(--navy)}.disclaimer p{margin:0;font-size:15px;line-height:1.6;color:#57547d}
 .visitor-overlay{position:fixed;inset:0;background:rgba(17,17,48,.48);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:9999}
-.route-name{display:block;margin:18px 0 0 28px;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:0;color:#d5d0ed;opacity:.95}
+.quota-detail{display:block;margin-top:4px;color:#77758f;font-size:11px;line-height:1.25}.route-extra{margin:-6px 0 16px}.train-name{margin:4px 0 0!important}.route-name{display:block;margin:18px 0 0 28px;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:0;color:#d5d0ed;opacity:.95}
 .pryj-table{table-layout:fixed}
 .pryj-count-table{table-layout:fixed}.pryj-count-table th:first-child,.pryj-count-table td:first-child{width:50%;text-align:center}.pryj-count-table th:last-child,.pryj-count-table td:last-child{width:50%;text-align:center}
 .pryj-table th:first-child,.pryj-table td:first-child{width:13%;text-align:center}
@@ -575,32 +575,76 @@ function trainNumberMatches(stored, entered){
   }
   return false;
 }
-function dynamicRecordMarkup(t){
-  const train=escapeHTML(t.train_number);
-  const station=escapeHTML(t.station_name || '—');
-  const destination=escapeHTML(t.destination || '—');
-  const time=t.arrival_time ? 'Arrival time' : (t.departure_time ? 'Departure time' : 'Time');
-  const timeValue=escapeHTML(t.arrival_time || t.departure_time || '—');
-  const frequency=escapeHTML(t.frequency || '—');
-  const quotaObject=(t.coach_quotas && typeof t.coach_quotas==='object')?t.coach_quotas:{};
-  const quotaEntries=Object.entries(quotaObject);
-  const quotaMarkup=quotaEntries.length
-    ? '<div class="quota-grid">'+quotaEntries.reduce((html,item,index)=>{
-        if(index%4===0) html+='<table class="quota-table"><thead><tr><th>Coach / Class</th><th>Quota</th></tr></thead><tbody>';
-        html+='<tr><td><span class="badge">'+escapeHTML(item[0])+'</span></td><td class="count">'+escapeHTML(item[1])+'</td></tr>';
-        if(index%4===3 || index===quotaEntries.length-1) html+='</tbody></table>';
-        return html;
-      },'')+'</div>'
-    : '<p>No coach quota columns were supplied in this record.</p>';
-  return '<article class="result-card"><aside class="train-card"><div class="train-top">'+iconTrain()+'<div class="label">Train Number</div><div class="train-number">'+train+'</div></div><div class="divider"></div><div class="route"><div><div class="route-label">● Quota Station</div><div class="route-value">'+station+'</div></div><div><div class="route-label">● Destination</div><div class="route-value">'+destination+'</div></div></div><div class="meta"><div>◷ <span>'+time+':<br><strong>'+timeValue+'</strong></span></div><div>▦ <span>Frequency:<br><strong>'+frequency+'</strong></span></div></div></aside><section class="quota-panel"><h2 class="section-title">Emergency Quota Availability</h2>'+quotaMarkup+'</section></article>';
+/* Universal normalizer: all sources are converted to the same display shape. */
+function firstValue(obj, keys){
+  for(const key of keys){const value=obj?.[key];if(value!==undefined&&value!==null&&String(value).trim()!=='')return value;}
+  return '';
 }
+function quotaEntriesFrom(record){
+  const raw=firstValue(record,['coach_quotas','quota','quotas','classes']);
+  if(Array.isArray(raw)) return raw.map((item,index)=>{
+    if(item&&typeof item==='object') return [firstValue(item,['name','class','coach','label'])||('Class '+(index+1)), firstValue(item,['amount','quota','count','value'])||'—', firstValue(item,['detail','berth_details'])||''];
+    return [fields[index]||('Class '+(index+1)),item,''];
+  });
+  if(raw&&typeof raw==='object') return Object.entries(raw).map(([name,value])=>[name,value,'']);
+  return [];
+}
+function normalizeDisplayRecord(record, source='database'){
+  const train=firstValue(record,['train_number','trainNumber','train_no','trainNo','tno','number','train']);
+  let origin=firstValue(record,['origin','from','from_station','starting_station','source_station','fromCode','from_code']);
+  let destination=firstValue(record,['destination','to','to_station','destination_station','destn','toCode','to_code']);
+  const remote=firstValue(record,['station_name','remote_station','quota_station','remoteStation','station']);
+  const stationCode=firstValue(record,['station_code','remote_station_code','quota_station_code']);
+  const departure=firstValue(record,['departure_time','dep_time','departure','time']);
+  const arrival=firstValue(record,['arrival_time','arr_time','arrival']);
+  const frequency=firstValue(record,['frequency','days','train_days','running_days','freq']);
+  const trainName=firstValue(record,['train_name','trainName','name']);
+  // Some source sheets provide only a route-like train name, e.g. CSMT-ASR Express.
+  // Use it only when BOTH tokens exist in the verified station-code dictionary.
+  if(!origin && !destination && trainName){
+    const routeMatch=String(trainName).trim().match(/^([A-Z]{2,6})\s*[-–—]\s*([A-Z]{2,6})(?:\s|$)/i);
+    if(routeMatch){
+      const fromCode=routeMatch[1].toUpperCase(), toCode=routeMatch[2].toUpperCase();
+      if(stationNames[fromCode] && stationNames[toCode]){origin=fromCode;destination=toCode;}
+    }
+  }
+  return {train,origin,destination,remote,stationCode,departure,arrival,frequency,trainName,quotaEntries:quotaEntriesFrom(record),division:firstValue(record,['division'])};
+}
+function universalQuotaMarkup(entries){
+  const safeEntries=entries.length?entries:[['—','—','']];
+  const midpoint=Math.ceil(safeEntries.length/2);
+  const groups=[safeEntries.slice(0,midpoint),safeEntries.slice(midpoint)];
+  const total=safeEntries.reduce((sum,item)=>{const v=String(item[1]??'').trim();return sum+(/^\d+(?:\.\d+)?$/.test(v)?Number(v):0);},0);
+  const tables=groups.map(group=>'<table class="quota-table"><thead><tr><th>Coach / Class</th><th>Available Berths</th></tr></thead><tbody>'+
+    (group.length?group:[['—','—','']]).map(([name,value,detail])=>{
+      const shown=String(value??'').trim()||'—';
+      const available=/^\d+(?:\.\d+)?$/.test(shown)&&Number(shown)>0;
+      const detailHtml=detail?'<small class="quota-detail">'+escapeHTML(detail)+'</small>':'';
+      return '<tr><td><span class="badge">'+escapeHTML(name)+'</span>'+detailHtml+'</td><td class="count '+(available?'available':'none')+'">'+escapeHTML(shown)+'</td></tr>';
+    }).join('')+'</tbody></table>').join('');
+  return '<div class="quota-grid">'+tables+'</div><div class="total">Total Available Berths: <span>'+total+'</span></div>';
+}
+function universalRecordMarkup(record){
+  const t=normalizeDisplayRecord(record);
+  const routeLeft=t.origin||t.remote||t.stationCode;
+  const routeRight=t.destination;
+  const leftLabel=t.origin?'From':(t.remote?'Remote / Quota Station':'Starting Station');
+  const timeLabel=t.arrival?'Arrival time':'Departure time';
+  const timeValue=t.arrival||t.departure||'—';
+  const leftDisplay=routeLeft?stationMarkup(routeLeft):'<div class="route-value">—</div>';
+  const rightDisplay=routeRight?stationMarkup(routeRight):'<div class="route-value">—</div>';
+  const stationExtra=t.remote&&t.origin?'<div class="route-extra"><span class="route-label">● Remote / Quota Station</span>'+stationMarkup(t.remote)+(t.stationCode?'<span class="route-name">Code: '+escapeHTML(t.stationCode)+'</span>':'')+'</div>':'';
+  const trainName=t.trainName?'<div class="route-name train-name">'+escapeHTML(t.trainName)+'</div>':'';
+  return '<article class="result-card"><aside class="train-card"><div class="train-top">'+iconTrain()+'<div class="label">Train Number</div><div class="train-number">'+escapeHTML(t.train||'—')+'</div>'+trainName+'</div><div class="divider"></div><div class="route"><div><div class="route-label">● '+leftLabel+'</div>'+leftDisplay+'</div><div><div class="route-label">● To / Destination</div>'+rightDisplay+'</div></div>'+stationExtra+'<div class="meta"><div>◷ <span>'+timeLabel+':<br><strong>'+escapeHTML(timeValue)+'</strong></span></div><div>▦ <span>Frequency:<br><strong>'+escapeHTML(t.frequency||'—')+'</strong></span></div></div></aside><section class="quota-panel"><h2 class="section-title"><svg viewBox="0 0 40 36" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M5 7h30v7H5zM5 22h30v7H5zM9 14v8m22-8v8M13 7V4m14 3V4M13 29v3m14-3v3"/></svg>Emergency Quota Availability</h2>'+universalQuotaMarkup(t.quotaEntries)+'</section></article>';
+}
+function dynamicRecordMarkup(t){return universalRecordMarkup(t);}
 async function fetchDivisionRecords(zone, division){
   const all=[];
   const pageSize=1000;
   for(let from=0; ; from+=pageSize){
     const {data,error}=await supabaseClient
       .from('railquota_trains')
-      .select('id,zone,division,train_number,origin,destination,station_code,station_name,arrival_time,departure_time,frequency,coach_quotas')
+      .select('id,zone,division,train_number,train_name,origin,destination,station_code,station_name,arrival_time,departure_time,frequency,coach_quotas')
       .eq('zone',zone)
       .eq('division',division)
       .range(from,from+pageSize-1);
@@ -611,25 +655,6 @@ async function fetchDivisionRecords(zone, division){
   return all;
 }
 
-function bhopalRecordMarkup(t){
-  const quotaEntries=Object.entries(t.quota||{});
-  const total=quotaEntries.reduce((sum,[,value])=>{
-    const number=String(value??'').trim();
-    return sum + (/^\d+$/.test(number) ? Number(number) : 0);
-  },0);
-  const quotaMarkup='<div class="quota-grid">'+
-    [quotaEntries.slice(0,4),quotaEntries.slice(4)].map(items=>
-      '<table class="quota-table"><thead><tr><th>Coach / Class</th><th>Available Berths</th></tr></thead><tbody>'+
-      items.map(([name,value])=>{
-        const shown=String(value??'').trim()||'–';
-        const available=/^\d+$/.test(shown)&&Number(shown)>0;
-        return '<tr><td><span class="badge">'+escapeHTML(name)+'</span></td><td class="count '+(available?'available':'none')+'">'+escapeHTML(shown)+'</td></tr>';
-      }).join('')+
-      '</tbody></table>'
-    ).join('')+
-    '</div>';
-  return '<article class="result-card"><aside class="train-card"><div class="train-top">'+iconTrain()+'<div class="label">Train Number</div><div class="train-number">'+escapeHTML(t.number)+'</div></div><div class="divider"></div><div class="route"><div><div class="route-label">● Division</div>'+stationMarkup('Bhopal')+'</div><div><div class="route-label">● Train Name</div>'+stationMarkup(t.trainName)+'</div></div><div class="meta"><div>◷ <span>Departs at:<br><strong>'+escapeHTML(t.time)+'</strong></span></div><div>▦ <span>Freq:<br><strong>'+escapeHTML(t.freq)+'</strong></span></div></div></aside><section class="quota-panel"><h2 class="section-title"><svg viewBox="0 0 40 36" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M5 7h30v7H5zM5 22h30v7H5zM9 14v8m22-8v8M13 7V4m14 3V4M13 29v3m14-3v3"/></svg>Emergency Quota Availability</h2>'+quotaMarkup+'<div class="total">Total Available Berths: <span>'+total+'</span></div></section></article>';
-}
 
 async function searchTrain(value){
   const number=value.trim();
@@ -638,77 +663,44 @@ async function searchTrain(value){
   if(!/^\d{4,6}$/.test(number)){showMessage('Please enter a valid train number (4 to 6 digits).',true);return;}
   searchButton.disabled=true;
   try{
-    // Bhopal uses the complete built-in workbook data embedded in this HTML.
-    // This intentionally bypasses older/incomplete Supabase Bhopal rows.
-    if(selectedZone==='WCR' && selectedDivision==='Bhopal'){
-      const matches=bhopalData.filter(record=>trainNumberMatches(record.number,number));
-      if(!matches.length){
-        showMessage('No record found for train '+number+' in Bhopal Division.',true);
-        return;
-      }
-      resultList.innerHTML=matches.map(bhopalRecordMarkup).join('');
-      empty.hidden=true;
-      resultList.hidden=false;
-      statusBox.textContent='';
-      statusBox.className='status';
-      return;
-    }
+    // Published Supabase records are always preferred for EVERY division.
     const records=await fetchDivisionRecords(selectedZone,selectedDivision);
     if(records.length){
       const matches=records.filter(record=>trainNumberMatches(record.train_number,number));
       if(!matches.length){showMessage('No record found for train '+number+' in '+selectedDivision+' Division.',true);return;}
-      const rendered=matches.map(dynamicRecordMarkup).join('');
-      if(!rendered) throw new Error('No result markup was generated.');
-      resultList.innerHTML=rendered;empty.hidden=true;resultList.hidden=false;
-      statusBox.textContent='';statusBox.className='status';
-    }else{
-  // Use existing built-in data for NCR divisions until Admin data is published.
-  const legacy = selectedZone === 'NCR'
-    ? (selectedDivision === 'Jhansi'
-        ? trains
-        : selectedDivision === 'Agra'
-          ? agraData
-          : selectedDivision === 'Prayagraj'
-            ? prayagrajData
-            : [])
-    : [];
+      resultList.innerHTML=matches.map(dynamicRecordMarkup).join('');
+      empty.hidden=true;resultList.hidden=false;statusBox.textContent='';statusBox.className='status';
+      return;
+    }
 
-  // No dataset exists for this division.
-  if (!legacy.length) {
-    showMessage(
-      'Sorry, no data is available for this division at this moment.',
-      true
-    );
-    return;
-  }
+    // Legacy embedded Bhopal data remains a fallback only until a published
+    // Bhopal dataset is available. New Admin-published data takes precedence.
+    if(selectedZone==='WCR' && selectedDivision==='Bhopal' && Array.isArray(bhopalData) && bhopalData.length){
+      const matches=bhopalData.filter(record=>trainNumberMatches(record.number,number));
+      if(!matches.length){showMessage('No record found for train '+number+' in Bhopal Division.',true);return;}
+      resultList.innerHTML=matches.map(record=>universalRecordMarkup({train_number:record.number,train_name:record.trainName,departure_time:record.time,frequency:record.freq,coach_quotas:record.quota,division:'Bhopal'})).join('');
+      empty.hidden=true;resultList.hidden=false;statusBox.textContent='';statusBox.className='status';
+      return;
+    }
 
-  // Division data exists, but the requested train is not listed.
-  const matches = legacy.filter(record =>
-    searchNumbers(String(record.number || '')).includes(number)
-  );
-
-  if (!matches.length) {
-    showMessage(
-      'No record found for train ' + number + ' in ' +
-      selectedDivision + ' Division.',
-      true
-    );
-    return;
-  }
-
-  resultList.innerHTML = matches
-    .map((record, index) => recordMarkup(record, index))
-    .join('');
-
-  empty.hidden = true;
-  resultList.hidden = false;
-
-  // Keep the public results free of internal dataset information.
-  statusBox.textContent = '';
-  statusBox.className = 'status';
-}
+    // Existing built-in NCR datasets remain available until their divisions
+    // have a published Admin dataset.
+    const legacy=selectedZone==='NCR'
+      ? (selectedDivision==='Jhansi'?trains:selectedDivision==='Agra'?agraData:selectedDivision==='Prayagraj'?prayagrajData:[])
+      : [];
+    if(!legacy.length){showMessage('Sorry, no data is available for this division at this moment.',true);return;}
+    const matches=legacy.filter(record=>searchNumbers(String(record.number||'')).includes(number));
+    if(!matches.length){showMessage('No record found for train '+number+' in '+selectedDivision+' Division.',true);return;}
+    resultList.innerHTML=matches.map(record=>{
+      const isPrayagraj=selectedDivision==='Prayagraj';
+      let quotas=record.quota||{};
+      if(Array.isArray(quotas)) quotas=Object.fromEntries(fields.map((name,i)=>[name,quotas[i]??'—']));
+      if(isPrayagraj) quotas=(record.classes||[]).map(c=>({name:c.name,amount:c.amount===null?'—':c.amount,detail:c.detail||''}));
+      return universalRecordMarkup({train_number:record.number,train_name:record.trainName||record.name||'',origin:record.from||record.fromCode||'',destination:record.to||record.toCode||record.destinationColumn||'',station_name:record.remote||record.station||'',departure_time:record.timeLabel&&/arrival/i.test(record.timeLabel)?'':record.time,arrival_time:record.timeLabel&&/arrival/i.test(record.timeLabel)?record.time:'',frequency:record.freq||record.days||'',coach_quotas:quotas,division:selectedDivision});
+    }).join('');
+    empty.hidden=true;resultList.hidden=false;statusBox.textContent='';statusBox.className='status';
   }catch(error){
-    console.error('RailQuota Supabase search error:',error);
+    console.error('RailQuota search error:',error);
     showMessage('Unable to retrieve train records right now. Please try again later.',true);
   }finally{searchButton.disabled=false;}
 }
